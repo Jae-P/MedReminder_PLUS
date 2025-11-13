@@ -1,0 +1,7 @@
+import { format, addHours, set } from 'date-fns'
+import { Medication, User } from './types'
+function atTime(date:Date,time:string){ const [h,m]=time.split(':').map(Number); return set(date,{hours:h,minutes:m,seconds:0,milliseconds:0}) }
+export function computeTimes(med:Medication,start:Date){ const arr:Date[]=[]; if(med.parsed.frequency==='every-x-hours'){ const step=med.parsed.everyXHours??8; for(let i=0;i<3;i++){ arr.push(addHours(start,step*i)) } } else { for(const t of med.parsed.times){ arr.push(atTime(start,t)) } } return arr }
+export async function requestNotifyPermission(){ if(!('Notification'in window))return false; if(Notification.permission==='granted')return true; const p=await Notification.requestPermission(); return p==='granted' }
+export function scheduleLocalNotifications(user:User, meds:Medication[]){ const now=new Date(); for(const m of meds){ const times=computeTimes(m,now); for(const when of times){ const pre=user.preReminderMinutes*60*1000; const delayPre=when.getTime()-now.getTime()-pre; const delayAt=when.getTime()-now.getTime(); if(delayPre>0)setTimeout(()=>notify(`Upcoming: ${m.name}`,`In ${user.preReminderMinutes} min at ${format(when,'p')}`),delayPre); if(delayAt>0)setTimeout(()=>notify(`Time to take ${m.name}`,`Dose: ${m.parsed.dose}`),delayAt) } } }
+function notify(title:string, body:string){ try{ if(Notification.permission==='granted'){ new Notification(title,{body}) } }catch{} }

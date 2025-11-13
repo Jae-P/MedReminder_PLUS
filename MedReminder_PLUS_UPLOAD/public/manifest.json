@@ -1,0 +1,9 @@
+{
+  "name": "MedReminder PLUS",
+  "short_name": "MedReminder",
+  "start_url": "/MedReminder_PLUS/",
+  "display": "standalone",
+  "background_color": "#06171d",
+  "theme_color": "#0a2a33",
+  "icons": []
+}
